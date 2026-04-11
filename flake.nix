@@ -1,41 +1,38 @@
 {
-  description = "Rust development environment";
+  description = "Minimal Rust Development Environment";
 
   inputs = {
-    nixpkgs.url      = "github:NixOS/nixpkgs/nixos-unstable";
-    flake-utils.url  = "github:numtide/flake-utils";
-    rust-overlay.url = "github:oxalica/rust-overlay";
-    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    bacon-ls.url = "github:crisidev/bacon-ls";
+    bacon-ls.inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  outputs = { nixpkgs, flake-utils, rust-overlay, ... }:
-    flake-utils.lib.eachDefaultSystem (system:
-      let
-        pkgs = import nixpkgs { inherit system; overlays = [ (import rust-overlay) ]; };
+  outputs = { self, nixpkgs, bacon-ls }:
+    let
+      system = "x86_64-linux";
+      pkgs = import nixpkgs { inherit system; };
+    in
+    {
+      devShells.${system}.default = pkgs.mkShell {
+        packages = with pkgs; [
+          rustc
+          cargo
+          rustfmt
+          clippy
+          rust-analyzer
+          pkg-config
+          openssl
+          openssl.dev
+          rustup
+          bacon
+          bacon-ls.defaultPackage.${system}
+        ];
 
-        rust = pkgs.rust-bin.stable.latest.default.override {
-          extensions = [ "rust-src" "rust-analyzer" "clippy" "rustfmt" ];
-        };
-      in {
-        devShells.default = pkgs.mkShell {
-          packages = with pkgs; [
-            rust
-            mold            # fast linker
-            bacon           # background checker
-            bacon-ls        # LSP bridge for bacon
-            cargo-nextest   # faster test runner
-            cargo-audit     # security audit
-            cargo-expand    # macro expansion
-            pkg-config
-            openssl.dev
-          ];
+        RUST_SRC_PATH = "${pkgs.rust.packages.stable.rustPlatform.rustLibSrc}";
 
-          shellHook = ''
-            export CARGO_TARGET_DIR="/tmp/cargo-$(basename $PWD)"
-            export RUST_SRC_PATH="${rust}/lib/rustlib/src/rust/library"
-            export RAYON_NUM_THREADS="$(nproc)"
-            echo "🦀 Rust devshell ($(rustc --version))"
-          '';
-        };
-      });
+        shellHook = ''
+          echo "🦀 Rust dev shell ready ($(rustc --version))"
+        '';
+      };
+    };
 }
