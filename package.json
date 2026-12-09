@@ -4,7 +4,7 @@
   "description": "Rust IDE pack with high-performance defaults. Installs all extensions, detects your system, and configures everything on first launch.",
   "version": "0.2.0",
   "publisher": "your-publisher-name",
-  "license": "MIT",
+  "license": "0BSD",
   "repository": { "type": "git", "url": "https://github.com/yourusername/rust-on-drugs" },
   "bugs":       { "url": "https://github.com/yourusername/rust-on-drugs/issues" },
   "homepage":   "https://github.com/yourusername/rust-on-drugs#readme",
